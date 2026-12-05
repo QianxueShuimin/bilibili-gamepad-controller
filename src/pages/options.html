@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>B站手柄助手 · 设置</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="logo">🎮</div>
+      <div class="hero-titles">
+        <h1>B站手柄助手</h1>
+        <p>把手柄变成 B 站网页版快捷键 · 长按 <b>RB</b> / <b>D-Pad →</b> 触发 3.0× 倍速快进</p>
+      </div>
+      <span class="save-state" id="saveState">已保存</span>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>基本设置</h2>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">启用手柄映射</span>
+            <span class="row-desc">总开关，关闭后手柄按键完全不影响网页</span>
+          </div>
+          <label class="switch"><input type="checkbox" id="enabled"><i></i></label>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">显示屏幕提示（HUD）</span>
+            <span class="row-desc">在画面角落显示当前触发的动作与 3.0× 加速状态</span>
+          </div>
+          <label class="switch"><input type="checkbox" id="hudEnabled"><i></i></label>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">显示手柄连接状态</span>
+            <span class="row-desc">HUD 下方常驻一个连接状态小胶囊</span>
+          </div>
+          <label class="switch"><input type="checkbox" id="hudStatus"><i></i></label>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">提示位置</span>
+            <span class="row-desc">HUD 出现的角落</span>
+          </div>
+          <select id="hudPosition">
+            <option value="bottom-right">右下角</option>
+            <option value="bottom-left">左下角</option>
+            <option value="top-right">右上角</option>
+            <option value="top-left">左上角</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">使用哪个手柄</span>
+            <span class="row-desc">同时连接多个手柄时指定生效的那一个</span>
+          </div>
+          <select id="gamepadIndex"></select>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>快捷开关</h2>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">页面内快捷键（推荐）</span>
+            <span class="row-desc">在 B 站页面按一下即可开 / 关；装好即生效，可点「录制」改成别的组合键</span>
+          </div>
+          <div class="shortcut-wrap">
+            <span class="kbd" id="pageShortcut">Alt+Shift+B</span>
+            <button class="btn mini" id="recordPageShortcut">录制</button>
+            <label class="switch" title="启用页面内快捷键"><input type="checkbox" id="keyToggleEnabled"><i></i></label>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">浏览器级快捷键（可选）</span>
+            <span class="row-desc">需在扩展快捷键页手动绑定；绑定后在任何网站都生效</span>
+          </div>
+          <div class="shortcut-wrap">
+            <span class="kbd" id="toggleShortcut">加载中…</span>
+            <button class="btn mini" id="openShortcuts">设置</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">手柄开关键</span>
+            <span class="row-desc">默认 View 键；可在下方「按键映射」把任意按键改成「开 / 关手柄映射（总开关）」</span>
+          </div>
+          <button class="btn ghost" id="toggleNow">立即切换一次</button>
+        </div>
+        <p class="card-note" id="toggleHint">
+          关闭后手柄按键不再触发任何操作，扩展图标会显示 <b>OFF</b>，HUD 提示「手柄映射已关闭」；
+          用同一个手柄开关键、页面内快捷键或已绑定的浏览器快捷键即可重新开启（设置页、弹窗状态会自动同步）。
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>实时手柄监视</h2>
+        <div class="monitor">
+          <div class="pad-graphic" id="padGraphic"></div>
+          <div class="monitor-side">
+            <div class="monitor-name" id="monitorName">未检测到手柄</div>
+            <div class="monitor-hint" id="monitorHint">按下手柄任意键，对应按键会亮起；点击按键图形可直接定位到它的映射行</div>
+            <div class="axes" id="axesGraphic"></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">按键时自动滚动到映射行</span>
+            <span class="row-desc">默认关闭，避免监视手柄时页面自己滚动；需要时也可直接点击上面的按键图形定位</span>
+          </div>
+          <label class="switch"><input type="checkbox" id="autoScrollMapping"><i></i></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>按键映射</h2>
+        <p class="card-note">左边是手柄按键，右边是触发的动作。默认值对应 B 站网页版快捷键，可按需修改。</p>
+        <div id="mappingList" class="mapping-list"></div>
+        <div class="row row-end">
+          <button class="btn ghost" id="resetMapping">恢复默认映射</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>长按与连发</h2>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">模拟系统按键重复</span>
+            <span class="row-desc">按住时按真实键盘的节奏重复发送 keydown，让播放器认为按键被按住</span>
+          </div>
+          <label class="switch"><input type="checkbox" id="repeatEnabled"><i></i></label>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">首次重复延迟</span>
+            <span class="row-desc">毫秒，越小越早开始重复（真实键盘约 400–500ms）</span>
+          </div>
+          <input type="number" id="repeatDelay" min="40" max="3000" step="10">
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">重复间隔</span>
+            <span class="row-desc">毫秒，约 25–30 次/秒最接近真实键盘</span>
+          </div>
+          <input type="number" id="repeatInterval" min="10" max="500" step="5">
+        </div>
+        <p class="card-note">B 站播放器会在「按住 → 约 0.5 秒」后进入 3.0× 快进。这里就是负责让播放器收到「一直按着」的信号。</p>
+      </section>
+
+      <section class="card">
+        <h2>3.0× 加速</h2>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">原生加速失效时自动兜底</span>
+            <span class="row-desc">长按 700ms 后若 B 站没有加速，自动切换为「直接加速」，保证一定能加速</span>
+          </div>
+          <label class="switch"><input type="checkbox" id="autoFallback"><i></i></label>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">加速倍率</span>
+            <span class="row-desc">直接加速 / 自动兜底时使用的播放速率</span>
+          </div>
+          <input type="number" id="turboSpeed" min="1.1" max="16" step="0.1">
+        </div>
+        <p class="card-note">
+          本扩展提供两种 3.0× 加速：<b>原生</b>（长按 RB / D-Pad → 发送 → 键，由 B 站自己加速）与
+          <b>直接控制</b>（按住 RT 时扩展直接修改 video.playbackRate，不依赖网站，100% 生效）。
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>高级</h2>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">按键事件派发目标</span>
+            <span class="row-desc">默认「自动」= 优先播放器容器，再退回页面 body</span>
+          </div>
+          <select id="dispatchTarget">
+            <option value="auto">自动（推荐）</option>
+            <option value="player">播放器容器</option>
+            <option value="body">页面 body</option>
+            <option value="document">document</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">摇杆死区</span>
+            <span class="row-desc">摇杆漂移严重时调大；触发不灵敏时调小</span>
+          </div>
+          <div class="range-wrap">
+            <input type="range" id="deadzone" min="0.1" max="0.9" step="0.05">
+            <span id="deadzoneVal">0.35</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">自定义动作键位</span>
+            <span class="row-desc">如果 B 站更新了快捷键，点「录制」后按下新的键即可（Esc 取消）</span>
+          </div>
+        </div>
+        <div id="keyBindings" class="keybind-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>虚拟手柄测试</h2>
+        <p class="card-note">没有手柄时，可用鼠标模拟手柄按键，验证映射是否生效（会发送到已打开的 B 站页面）。</p>
+        <div class="pad-graphic virtual" id="virtualPad"></div>
+        <div class="row row-end">
+          <span class="virtual-target" id="virtualTarget">正在查找 B 站标签页…</span>
+          <button class="btn ghost" id="virtualRefresh">刷新标签页</button>
+          <button class="btn ghost" id="virtualRelease">全部松开</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>配置备份</h2>
+        <div class="row row-end">
+          <button class="btn ghost" id="exportConfig">导出 JSON</button>
+          <button class="btn ghost" id="importConfigBtn">导入 JSON</button>
+          <button class="btn danger" id="resetAll">恢复全部默认</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+        <p class="card-note">配置保存在浏览器本地（chrome.storage.local），换设备时可用导出/导入迁移。</p>
+      </section>
+
+      <section class="card">
+        <h2>常见问题</h2>
+        <details>
+          <summary>为什么按 B 键变成了「网页全屏」而不是真全屏？</summary>
+          <p>浏览器规定只有「真实用户操作」才允许网页进入真全屏，手柄输入不算。扩展会先尝试真全屏，被拒绝后自动切换为播放器的网页全屏，体验基本相同。若需要真全屏，按一下键盘 F 即可。</p>
+        </details>
+        <details>
+          <summary>长按 RB 没有出现 3.0× 快进？</summary>
+          <p>1）先确认 B 站页面里视频正在播放；2）看 HUD 是否显示「快进（长按 3.0× 加速）」；3）可改用 <b>RT</b>，它直接修改播放速率，不依赖 B 站自身逻辑；4）若 B 站改版导致 → 键失效，可在「自定义动作键位」里重新录制。</p>
+        </details>
+        <details>
+          <summary>手柄完全没反应？</summary>
+          <p>1）先在系统里按一下手柄任意键唤醒；2）确保 B 站标签页处于焦点（浏览器只把游戏手柄数据交给前台页面）；3）本页的「实时手柄监视」能亮起，就说明扩展到浏览器这一层是通的；4）只对 bilibili.com 生效，其他网站不会注入。</p>
+        </details>
+        <details>
+          <summary>会影响正常键盘快捷键吗？</summary>
+          <p>不会。扩展只监听手柄，不会拦截或改写真实键盘事件。</p>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <span>B站手柄助手 <span id="footerVersion">v1.0.0</span> · 仅在 bilibili.com 生效 · 配置自动保存</span>
+    </footer>
+  </div>
+
+  <script src="../lib/defaults.js"></script>
+  <script src="../lib/mapping.js"></script>
+  <script src="../lib/keys.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "name": "bilibili-gamepad-controller",
+  "version": "1.0.2",
+  "private": true,
+  "description": "B站手柄助手：把手柄映射成哔哩哔哩网页版快捷键（长按 RB / D-Pad→ 触发 3.0× 倍速快进）",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "author": "QianxueShuimin",
+  "keywords": [
+    "bilibili",
+    "gamepad",
+    "edge-extension",
+    "chrome-extension",
+    "manifest-v3",
+    "video-speed"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/QianxueShuimin/bilibili-gamepad-controller.git"
+  },
+  "bugs": {
+    "url": "https://github.com/QianxueShuimin/bilibili-gamepad-controller/issues"
+  },
+  "homepage": "https://github.com/QianxueShuimin/bilibili-gamepad-controller#readme",
+  "scripts": {
+    "test": "node test/unit/mapping.test.js",
+    "test:e2e": "node test/e2e/run.js",
+    "test:real": "node test/e2e/real-site.js",
+    "icons": "python tools/make-icons.py",
+    "zip": "powershell -ExecutionPolicy Bypass -File tools/package.ps1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

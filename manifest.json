@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "B站手柄助手 · Bilibili Gamepad",
+  "short_name": "B站手柄助手",
+  "version": "1.0.2",
+  "description": "用手柄操作哔哩哔哩网页版：长按 RB / D-Pad → 触发 3.0 倍速快进，以及播放暂停、音量、全屏、弹幕等快捷键。",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage", "scripting"],
+  "host_permissions": [
+    "*://*.bilibili.com/*",
+    "*://bilibili.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.bilibili.com/*",
+        "*://bilibili.com/*"
+      ],
+      "js": [
+        "src/lib/defaults.js",
+        "src/lib/mapping.js",
+        "src/lib/keys.js",
+        "src/content/content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "action": {
+    "default_title": "B站手柄助手",
+    "default_popup": "src/pages/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_ui": {
+    "page": "src/pages/options.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "toggle-bili-gamepad": {
+      "suggested_key": {
+        "default": "Alt+Shift+B"
+      },
+      "description": "开 / 关 B站手柄映射"
+    }
+  }
+}

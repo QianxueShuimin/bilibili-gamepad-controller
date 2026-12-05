@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>无视频页面（E2E）</title>
+</head>
+<body>
+  <h1>这个页面没有视频</h1>
+  <p>用于验证扩展不会在非视频页面劫持方向键。</p>
+  <script>
+    window.__LOG = [];
+    document.addEventListener('keydown', function (event) {
+      window.__LOG.push({ type: 'keydown', key: event.key });
+    });
+    document.addEventListener('keyup', function (event) {
+      window.__LOG.push({ type: 'keyup', key: event.key });
+    });
+    window.__ready = true;
+  </script>
+</body>
+</html>

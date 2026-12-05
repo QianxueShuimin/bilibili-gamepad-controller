@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>假 B 站播放器（E2E）</title>
+  <style>
+    body { margin: 0; background: #111; color: #eee; font: 14px/1.6 system-ui, sans-serif; }
+    .bpx-player-container { position: relative; width: 720px; margin: 24px auto; background: #000; border-radius: 8px; overflow: hidden; }
+    .bpx-player-container.webfull { position: fixed; inset: 0; width: auto; margin: 0; border-radius: 0; z-index: 999; }
+    video { display: block; width: 100%; height: 405px; background: #000; }
+    .bpx-player-control { display: flex; gap: 10px; padding: 8px; background: #1b1b1b; }
+    .bpx-player-control button { padding: 4px 10px; }
+    #indicator { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 6px; background: #fb7299; color: #fff; font-weight: 700; opacity: 0; }
+    #indicator.show { opacity: 1; }
+    #log { margin: 16px auto; width: 720px; max-height: 260px; overflow: auto; background: #181818; padding: 10px; border-radius: 8px; font: 12px/1.5 monospace; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="bpx-player-container" id="player">
+    <video id="video" preload="none"></video>
+    <div id="indicator"></div>
+    <div class="bpx-player-control">
+      <button class="bpx-player-ctrl-prev" title="上一集">上一集</button>
+      <button class="bpx-player-ctrl-web" title="网页全屏">网页全屏</button>
+      <button class="bpx-player-ctrl-next" title="下一集">下一集</button>
+    </div>
+  </div>
+  <pre id="log"></pre>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var video = document.getElementById('video');
+    var player = document.getElementById('player');
+    var indicator = document.getElementById('indicator');
+    var logEl = document.getElementById('log');
+
+    window.__LOG = [];
+    window.__STATE = {
+      rate: 1,
+      paused: false,
+      volume: 0.5,
+      muted: false,
+      danmaku: true,
+      webFullscreen: false,
+      longPress: false,
+      seekCount: 0,
+      episode: 0
+    };
+    video.volume = 0.5;
+
+    function record(entry) {
+      window.__LOG.push(entry);
+      if (window.__LOG.length > 500) window.__LOG.shift();
+      logEl.textContent = window.__LOG.map(function (item) {
+        return item.type + ' ' + (item.key || item.detail || '') + (item.repeat ? ' (repeat)' : '');
+      }).join('\n');
+    }
+
+    var longPressTimer = 0;
+    // ?nolongpress=1 用来模拟「B 站原生长按加速不生效」的页面，验证扩展的自动兜底
+    var noLongPress = /[?&]nolongpress=1/.test(location.search);
+
+    function startLongPress() {
+      if (noLongPress) return;
+      if (longPressTimer) return;
+      longPressTimer = setTimeout(function () {
+        window.__STATE.longPress = true;
+        window.__STATE.rate = 3;
+        video.playbackRate = 3;
+        indicator.textContent = '3.0X 快进中';
+        indicator.classList.add('show');
+        record({ type: 'longpress-start', detail: '3.0x' });
+      }, 500);
+    }
+
+    function stopLongPress() {
+      if (longPressTimer) {
+        clearTimeout(longPressTimer);
+        longPressTimer = 0;
+      }
+      if (window.__STATE.longPress) {
+        window.__STATE.longPress = false;
+        window.__STATE.rate = 1;
+        video.playbackRate = 1;
+        indicator.textContent = '';
+        indicator.classList.remove('show');
+        record({ type: 'longpress-end', detail: '1.0x' });
+      }
+    }
+
+    // 模拟 B 站播放器的快捷键监听（挂在 document 上）
+    document.addEventListener('keydown', function (event) {
+      var target = (event.target && (event.target.id || event.target.tagName)) || '';
+      record({
+        type: 'keydown',
+        key: event.key,
+        code: event.code,
+        keyCode: event.keyCode,
+        which: event.which,
+        repeat: !!event.repeat,
+        trusted: event.isTrusted,
+        target: target
+      });
+
+      switch (event.key) {
+        case 'ArrowRight':
+          if (!event.repeat) window.__STATE.seekCount += 1;
+          startLongPress();
+          break;
+        case 'ArrowLeft':
+          if (!event.repeat) window.__STATE.seekCount -= 1;
+          break;
+        case ' ':
+          if (!event.repeat) {
+            window.__STATE.paused = !window.__STATE.paused;
+            record({ type: 'playpause', detail: window.__STATE.paused ? 'paused' : 'playing' });
+          }
+          break;
+        case 'ArrowUp':
+          window.__STATE.volume = Math.min(1, window.__STATE.volume + 0.05);
+          video.volume = window.__STATE.volume;
+          break;
+        case 'ArrowDown':
+          window.__STATE.volume = Math.max(0, window.__STATE.volume - 0.05);
+          video.volume = window.__STATE.volume;
+          break;
+        case 'd':
+        case 'D':
+          window.__STATE.danmaku = !window.__STATE.danmaku;
+          record({ type: 'danmaku', detail: window.__STATE.danmaku });
+          break;
+        case 'm':
+        case 'M':
+          window.__STATE.muted = !window.__STATE.muted;
+          video.muted = window.__STATE.muted;
+          record({ type: 'mute', detail: window.__STATE.muted });
+          break;
+        case 'w':
+        case 'W':
+          window.__STATE.webFullscreen = !window.__STATE.webFullscreen;
+          player.classList.toggle('webfull', window.__STATE.webFullscreen);
+          record({ type: 'webfullscreen', detail: window.__STATE.webFullscreen });
+          break;
+        case 'f':
+        case 'F':
+          try {
+            var promise = player.requestFullscreen();
+            if (promise && promise.catch) promise.catch(function () { window.__STATE.fullscreenFailed = true; });
+          } catch (e) { window.__STATE.fullscreenFailed = true; }
+          break;
+        default:
+          break;
+      }
+    });
+
+    document.addEventListener('keyup', function (event) {
+      record({
+        type: 'keyup',
+        key: event.key,
+        code: event.code,
+        keyCode: event.keyCode,
+        repeat: !!event.repeat,
+        trusted: event.isTrusted,
+        target: (event.target && (event.target.id || event.target.tagName)) || ''
+      });
+      if (event.key === 'ArrowRight') stopLongPress();
+    });
+
+    document.querySelector('.bpx-player-ctrl-web').addEventListener('click', function () {
+      window.__STATE.webFullscreen = !window.__STATE.webFullscreen;
+      player.classList.toggle('webfull', window.__STATE.webFullscreen);
+      record({ type: 'click-web-fullscreen', detail: window.__STATE.webFullscreen });
+    });
+    document.querySelector('.bpx-player-ctrl-prev').addEventListener('click', function () {
+      window.__STATE.episode -= 1;
+      record({ type: 'episode', detail: window.__STATE.episode });
+    });
+    document.querySelector('.bpx-player-ctrl-next').addEventListener('click', function () {
+      window.__STATE.episode += 1;
+      record({ type: 'episode', detail: window.__STATE.episode });
+    });
+
+    window.__resetLog = function () { window.__LOG.length = 0; logEl.textContent = ''; };
+    window.__ready = true;
+
+    // ?playing=1：用 canvas 媒体流让 <video> 真的处于播放状态
+    // （用于验证「自动兜底」这类只在播放中才生效的逻辑）
+    if (/[?&]playing=1/.test(location.search)) {
+      var canvas = document.createElement('canvas');
+      canvas.width = 320;
+      canvas.height = 180;
+      var context = canvas.getContext('2d');
+      video.srcObject = canvas.captureStream(30);
+      video.muted = true;
+      video.play().catch(function () { /* ignore */ });
+      setInterval(function () {
+        context.fillStyle = '#0b1220';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.fillStyle = '#7dd3fc';
+        context.font = '16px sans-serif';
+        context.fillText('E2E video ' + Math.round(performance.now()) + 'ms', 12, 32);
+      }, 80);
+    }
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+B站手柄助手 · 安装说明
+========================================
+
+【方法一：加载仓库根目录（最简单，不需要打包）】
+本仓库根目录就是一份可直接加载的扩展：
+
+1. 打开 Edge，地址栏输入：edge://extensions/
+2. 打开左下角「开发人员模式」开关
+3. 点「加载解压缩的扩展」
+4. 选择本仓库根目录（能直接看到 manifest.json、icons、src 的那一层）
+5. 加载成功后，打开任意 B 站视频页，先按一下手柄任意键唤醒手柄
+
+【方法二：使用 Releases 里的 zip】
+1. 在 GitHub Releases 下载 bilibili-gamepad-controller-vX.Y.Z.zip
+2. 解压到任意目录（确认解压后的文件夹里能直接看到 manifest.json）
+3. 按方法一的步骤 1-3，选择解压后的那个文件夹
+
+【方法三：本地打包】
+powershell -ExecutionPolicy Bypass -File tools/package.ps1
+生成：
+  dist\\bilibili-gamepad-controller-vX.Y.Z\\      （可直接加载的文件夹）
+  dist\\bilibili-gamepad-controller-vX.Y.Z.zip   （可分发的压缩包）
+
+【注意】
+- 选择的文件夹必须「直接包含 manifest.json」，
+  如果选的是它的上一级目录，Edge 会报「清单文件缺失或无法读取」。
+- 如果 Edge 报「无法为脚本加载 JavaScript 'src/lib/defaults.js'」，
+  说明解压工具把 zip 里的路径压平了，请改用方法一，或换用 7-Zip / 资源管理器解压。
+
+【加载成功后怎么用】
+- 打开 bilibili.com 任意视频页
+- 长按 RB 或十字键 → ：3.0 倍速快进，松开恢复正常
+- 按住 RT：扩展直接加速（不依赖 B 站，必定生效）
+- 按 A：播放/暂停；X：弹幕；Y：静音；Menu：网页全屏；十字键 ↑↓：音量
+- 页面右下角会显示手柄状态与动作提示
+- 点扩展图标 →「全部设置」可以改所有按键映射
+
+【快捷开关】
+- 手柄 View 键，或键盘 Alt+Shift+B（在 B 站页面内）
+- 关闭后扩展图标显示 OFF，手柄按键不再生效；同一个键可重新开启
+- 组合键可在 设置页 -> 快捷开关 里重新录制
+
+【没反应时】
+1. 先在系统里按一下手柄任意键唤醒（浏览器只在按键后才识别手柄）
+2. 确认 B 站标签页在前台
+3. 打开扩展设置页，看「实时手柄监视」里按键是否亮起：
+   亮起 = 浏览器已识别手柄，扩展在正常工作
+4. 扩展只在 bilibili.com 生效
+
+本扩展使用 PolyForm Noncommercial License 1.0.0：
+个人学习、研究、非商业使用免费；禁止任何商业用途，商用需获得作者授权。
+与哔哩哔哩（Bilibili）、微软（Microsoft）、Xbox 官方无任何关联。

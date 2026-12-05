@@ -1,0 +1,19 @@
+# 构建产物（zip / 解压后的发布文件夹）；发布时上传到 GitHub Releases
+dist/
+
+# E2E 测试使用的临时扩展副本
+.e2e-ext/
+
+# 依赖
+node_modules/
+
+# 日志与缓存
+*.log
+npm-debug.log*
+coverage/
+
+# 编辑器 / 系统垃圾
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
